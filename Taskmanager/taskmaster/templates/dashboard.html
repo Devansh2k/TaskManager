@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="m-0">My Tasks</h4>
+  {% if user.is_staff %}
+    <a href="{% url 'task_create' %}" class="btn btn-success btn-sm">+ New Task</a>
+  {% endif %}
+</div>
+
+<div class="list-group">
+  {% for t in tasks %}
+  <a href="{% url 'task_detail' t.id %}" class="list-group-item list-group-item-action">
+    <div class="d-flex w-100 justify-content-between">
+      <h6 class="mb-1">{{ t.title }}</h6>
+      <small>Due: {{ t.due_date }}</small>
+    </div>
+    <small class="text-muted">Priority: {{ t.get_priority_display }} • Status: {{ t.get_status_display }}</small>
+    <div id="prog-{{ t.id }}"
+         hx-get="{% url 'task_progress_partial' t.id %}"
+         hx-trigger="load, every 6s"
+         class="mt-2">
+      <!-- progress partial injects here -->
+      <div class="progress"><div class="progress-bar" style="width: {{ t.percent_complete }}%">{{ t.percent_complete }}%</div></div>
+    </div>
+  </a>
+  {% empty %}
+  <div class="alert alert-info">No tasks yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}
